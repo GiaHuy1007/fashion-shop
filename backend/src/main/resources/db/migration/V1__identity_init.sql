@@ -15,12 +15,14 @@ create table if not exists users (
 
     constraint pk_users primary key (id),
     constraint uq_users_email unique (email),
+    constraint uq_users_username unique (username),
     constraint chk_users_gender check (gender in ('MALE', 'FEMALE', 'OTHER')),
     constraint chk_users_role check (role in ('CUSTOMER', 'STAFF', 'ADMIN')),
     constraint chk_users_status check (status in ('ACTIVE', 'LOCKED'))
 );
 
 create unique index if not exists uq_users_phone on users (phone) where phone is not null;
+create index if not exists idx_users_username on users (username);
 create index if not exists idx_users_role_status on users (role, status);
 
 create table if not exists user_addresses (

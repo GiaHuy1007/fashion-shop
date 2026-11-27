@@ -19,6 +19,7 @@ import org.hibernate.annotations.UuidGenerator;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Locale;
 
 @Getter
 @Setter
@@ -32,6 +33,7 @@ import java.time.LocalDate;
                 @UniqueConstraint(name = "uq_users_email", columnNames = "email")
         },
         indexes = {
+                @Index(name = "idx_users_username", columnList = "username"),
                 @Index(name = "idx_users_role_status", columnList = "role, status")
         }
 )
@@ -92,7 +94,18 @@ public class User {
     public enum Gender {
         MALE,
         FEMALE,
-        OTHER
+        OTHER;
+
+        public static Gender from(String value) {
+            if (value == null || value.isBlank()) {
+                return null;
+            }
+            return switch (value.trim().toUpperCase(Locale.ROOT)) {
+                case "MALE" -> MALE;
+                case "FEMALE" -> FEMALE;
+                default -> OTHER;
+            };
+        }
     }
 
     public enum Role {
@@ -104,5 +117,21 @@ public class User {
     public enum Status {
         ACTIVE,
         LOCKED
+    }
+
+    public static User registerCustomer(String email, String passwordHash, String username, String fullName,
+                                        String phone, String avatarUrl, String gender, LocalDate dateOfBirth) {
+        return User.builder()
+                .email(email)
+                .passwordHash(passwordHash)
+                .username(username)
+                .fullName(fullName)
+                .phone(phone)
+                .avatarUrl(avatarUrl)
+                .gender(Gender.from(gender))
+                .dateOfBirth(dateOfBirth)
+                .role(Role.CUSTOMER)
+                .status(Status.ACTIVE)
+                .build();
     }
 }
