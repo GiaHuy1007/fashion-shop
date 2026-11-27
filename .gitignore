@@ -1,0 +1,11 @@
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+logs/
+*.log
+.env
+.env.local
+.DS_Store
+Thumbs.db
